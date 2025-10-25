@@ -1,0 +1,131 @@
+:root{
+  --hour-height: 40px; /* reduced size to make whole UI smaller */
+  --timeline-width: 100%; /* let timeline fill available space */
+  --hours-width: 60px;
+
+  /* dark mode palette */
+  --bg: #0f1720;            /* page background */
+  --panel-bg: #0b1116;      /* timeline and side panel */
+  --muted: #93a3b8;         /* muted text */
+  --text: #e6eef8;          /* main text */
+  --grid-strong: rgba(255,255,255,0.2); /* strong grid line */
+  --grid-weak: rgba(255,255,255,0.07);  /* subtle segment line */
+
+  /* solid blue item */
+  --event-color: #2563eb;   /* solid blue (no gradient) */
+  --event-contrast: #8e99bf;/* slightly darker for edges */
+  --delete-bg: rgba(255,255,255,0.08);
+  --handle-bg: rgba(255,255,255,0.2);
+}
+
+*{box-sizing:border-box;font-family:Segoe UI,Roboto,Arial,sans-serif}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 18px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-bottom:1px solid rgba(255,255,255,0.03);
+}
+header h1{margin:0;font-size:1.1rem}
+.controls{display:flex;gap:8px;align-items:center}
+.controls .hint{font-size:0.82rem;color:var(--muted);margin-left:8px}
+
+.calendar-app{
+  display:flex;
+  height: calc(var(--hour-height) * 24);
+  overflow-y:auto;      /* only vertical scroll for whole app so left and right stay aligned */
+  overflow-x:hidden;    /* prevent horizontal scrollbar from shifting columns */
+  padding:10px 18px;
+  background:transparent;
+}
+.hours{
+  width:var(--hours-width);
+  padding-right:8px;
+  color:var(--muted);
+}
+.hour-label{
+  height:var(--hour-height);
+  display:flex;
+  align-items:flex-start;
+  padding-top:6px;
+  color:var(--muted);
+  font-size:0.85rem;
+  border-top:1px solid rgba(255,255,255,0.02);
+}
+.timeline-wrap{flex:1; overflow:visible;} /* let outer .calendar-app handle scrolling */
+.timeline{
+  position:relative;
+  width:100%;
+  min-width:420px;
+  border-left:1px solid rgba(255,255,255,0.03);
+  background:var(--panel-bg);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+
+/* make grid lines very evident: 15-min segments with strong hour lines */
+.hour-row{height:var(--hour-height); position:relative; display:block;}
+.hour-row .segment{
+  height: calc(var(--hour-height) / 4);
+  box-sizing:border-box;
+  border-top: 1px solid var(--grid-weak);
+  background: linear-gradient(180deg, rgba(255,255,255,0.002), rgba(0,0,0,0.02));
+}
+.hour-row .segment.hour-top{
+  border-top: 2px solid var(--grid-strong); /* hour line more visible */
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.03));
+}
+.hour-row:nth-child(even) .segment{ background: rgba(255,255,255,0.003); } /* subtle stripe */
+
+/* event adjustments: solid blueish color and cleaner look for dark mode */
+.event{
+  position:absolute;
+  width: calc(100% - 20px);
+  background: var(--event-color);
+  color:var(--text);
+  padding:6px 10px;
+  border-radius:6px;
+  box-shadow:0 6px 18px rgba(10,20,40,0.6);
+  border: 2px solid var(--event-contrast);
+  cursor:grab;
+  user-select:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  overflow:visible; /* allow resize handle outside bounds */
+  font-size:0.9rem;
+}
+.event.dragging{opacity:0.95;cursor:grabbing}
+.event .title{font-weight:600;font-size:0.95rem}
+.event .meta{font-size:0.8rem;opacity:0.9;color:rgba(230,238,248,0.85)}
+.event .delete{
+  background:var(--delete-bg);
+  border:none;color:var(--text);border-radius:3px;padding:2px 6px;margin-left:8px;cursor:pointer
+}
+.controls button, .event .delete{outline:none}
+
+/* resize handle at bottom center */
+.event .resize-handle{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:-8px;
+  width:60px;
+  height:12px;
+  border-radius:6px;
+  background:var(--handle-bg);
+  display:block;
+  cursor:ns-resize;
+  box-shadow:0 1px 2px rgba(0,0,0,0.4);
+  opacity:0; /* hidden until hover */
+  transition:opacity .12s;
+  border:1px solid rgba(255,255,255,0.03);
+}
+.event:hover .resize-handle{ opacity:1; }
+
+.empty-msg{padding:12px;color:var(--muted)}
