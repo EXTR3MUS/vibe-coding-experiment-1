@@ -10,19 +10,39 @@
 	<header>
 		<h1>Day Calendar</h1>
 		<div class="controls">
-			<button id="addEventBtn">Add event</button>
-			<button id="clearBtn">Clear all</button>
+			<button @click="addEvent">Add event</button>
+			<button @click="clearEvents">Clear all</button>
 			<span class="hint">Double-click timeline to add at that time</span>
 		</div>
 	</header>
 
-	<main class="calendar-app">
-		<div class="hours" id="hoursColumn"></div>
+	<main class="calendar-app" id="app">
+		<div class="hours" id="hoursColumn">
+			<div class="hour" v-for="h in hours" :key="h">
+				<span>{{ hLabel(h) }}</span>
+			</div>
+		</div>
+
 		<div class="timeline-wrap">
-			<div class="timeline" id="timeline"></div>
+			<div class="timeline" id="timeline" @dblclick="onDblClick($event)">
+				<!-- events -->
+				<div
+					class="event"
+					v-for="ev in events"
+					:key="ev.id"
+					:style="eventStyle(ev)"
+					@dblclick.stop="removeEvent(ev.id)"
+					:title="ev.title + ' — ' + formatEventTime(ev)"
+				>
+					<div class="event-title">{{ ev.title }}</div>
+					<div class="event-time">{{ formatEventTime(ev) }}</div>
+				</div>
+			</div>
 		</div>
 	</main>
 
+	<!-- Vue 3 -->
+	<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 	<script src="app.js"></script>
 </body>
 </html>
